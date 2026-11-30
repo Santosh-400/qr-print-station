@@ -13,6 +13,7 @@ const { createQueue } = require('./src/queue');
 const { createUploadRouter } = require('./src/routes/upload');
 const { createAdminRouter } = require('./src/routes/admin');
 const { ensureDir, publicConfig } = require('./src/utils/common');
+const { getPrinterCapabilities } = require('./src/printer');
 
 const ROOT = __dirname;
 for (const dir of ['uploads', 'logs', 'data']) ensureDir(path.join(ROOT, dir));
@@ -44,6 +45,10 @@ app.use('/admin', createAdminRouter({ db, logger, queue, uploadsDir: path.join(R
 app.use(express.static(path.join(ROOT, 'public'), { index: 'index.html', maxAge: '1h', setHeaders(res, filePath) { if (path.extname(filePath) === '.html') res.setHeader('Cache-Control', 'no-store'); } }));
 
 app.get('/api/config', (req, res) => res.json(publicConfig(db)));
+app.get('/api/printer-capabilities', async (req, res) => {
+  const printer = db.prepare("SELECT value FROM settings WHERE key='default_printer'").get()?.value || '';
+  res.set('Cache-Control', 'no-store').json(await getPrinterCapabilities(printer));
+});
 app.get('/api/orders/:id', (req, res) => {
   res.set('Cache-Control', 'no-store');
   const order = db.prepare('SELECT id, customer_name, created_at, status FROM orders WHERE id = ?').get(req.params.id);

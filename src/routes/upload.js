@@ -5,6 +5,7 @@ const fs = require('fs');
 const { v4: uuid } = require('uuid');
 const { PDFDocument } = require('pdf-lib');
 const { safeName } = require('../utils/common');
+const { getPrinterCapabilities } = require('../printer');
 const uploadLimiter = require('express-rate-limit').rateLimit;
 const ALLOWED = new Set(['application/pdf','image/jpeg','image/png','image/webp']);
 const PAPER = new Set(['A4','A3','Letter','Legal']);
@@ -50,6 +51,8 @@ function createUploadRouter({ db, logger, queue, uploadsDir, maxMb, maxFiles }) 
       let raw;try{raw=JSON.parse(req.body.options||'[]')}catch(_){throw Object.assign(new Error('Print options could not be read. Refresh the page and try again.'),{status:400});}
       if(!Array.isArray(raw)||raw.length!==files.length) throw Object.assign(new Error('File options did not match uploaded files. Please refresh and try again.'),{status:400});
       const settings=Object.fromEntries(db.prepare('SELECT key,value FROM settings').all().map(x=>[x.key,x.value]));
+      const printerName=settings.default_printer||'';
+      let printerCapabilities;
       const validated=[];
       for(let i=0;i<files.length;i++){
         const f=files[i]; const type=await detectType(f.path);
@@ -60,6 +63,10 @@ function createUploadRouter({ db, logger, queue, uploadsDir, maxMb, maxFiles }) 
         const o=raw[i]||{}; const copies=Number(o.copies);
         if(!Number.isInteger(copies)||copies<1||copies>20) throw Object.assign(new Error(`Copies for ${safeName(f.originalname)} must be from 1 to 20.`),{status:400});
         if(!['bw','color'].includes(o.color)||!PAPER.has(o.paperSize)||typeof o.duplex!=='boolean') throw Object.assign(new Error(`Print options for ${safeName(f.originalname)} are invalid.`),{status:400});
+        // Validate against the current shop printer before accepting an order; queue-time checks cover printer changes after upload.
+        if(!printerCapabilities) printerCapabilities=await getPrinterCapabilities(printerName);
+        if(printerCapabilities.paperStatus==='known'&&!printerCapabilities.papers.includes(o.paperSize)) throw Object.assign(new Error(`${printerCapabilities.printer||'The selected printer'} does not support ${o.paperSize} paper. Choose one of: ${printerCapabilities.papers.join(', ')||'none reported'}.`),{status:400});
+        if(printerCapabilities.status==='known'&&o.duplex&&printerCapabilities.duplex===false) throw Object.assign(new Error(`${printerCapabilities.printer||'The selected printer'} does not support double-sided printing. Choose single-sided printing or ask the shop to change printers.`),{status:400});
         let pages=1;
         if(type.mime==='application/pdf') { try{const pdf=await PDFDocument.load(await fs.promises.readFile(f.path),{ignoreEncryption:false});pages=pdf.getPageCount();if(!pages)throw new Error('No pages');}catch(_){throw Object.assign(new Error(`${safeName(f.originalname)} could not be read. Make sure the PDF is not damaged or password protected.`),{status:400});} }
         let range;try{range=parseRange(String(o.pageRange||'').trim(),pages)}catch(e){throw Object.assign(e,{status:400});}const count=range?range.split(',').length:pages;

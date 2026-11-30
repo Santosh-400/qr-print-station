@@ -48,7 +48,7 @@ function createQueue({ db, logger, uploadsDir }) {
           logger.info(`Job ${job.id} submitted to printer successfully`);
         } catch (e) {
           const attempts = job.attempts + 1;
-          const state = attempts <= 2 ? 'queued' : 'failed';
+          const state = e.code !== 'UNSUPPORTED_PRINT_OPTION' && attempts <= 2 ? 'queued' : 'failed';
           db.prepare('UPDATE jobs SET status=?,attempts=?,updated_at=?,error=? WHERE id=?').run(state, attempts, new Date().toISOString(), String(e.message || e).slice(0,1000), job.id);
           logger.error(`Job ${job.id} attempt ${attempts} failed: ${e.stack || e}`);
           if (state === 'queued') await new Promise(r => setTimeout(r, 1500));
