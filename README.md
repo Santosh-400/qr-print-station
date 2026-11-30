@@ -1,6 +1,35 @@
 # QR Print Station
 
-A self-hosted upload and print queue for a local print shop. Customers open the QR link on a phone, upload PDFs or images, choose print options, and follow job status. The owner manages the queue from `/admin`.
+<p align="center">
+  <img src="docs/print-station-hero.svg" alt="QR Print Station: scan, upload, and print" width="100%">
+</p>
+
+<p align="center">
+  <strong>A simple print counter, powered by a QR code.</strong><br>
+  Customers send documents from their phones. You review the queue and print from your shop computer.
+</p>
+
+<p align="center">
+  <img alt="Node.js 22+" src="https://img.shields.io/badge/Node.js-22%2B-43853D?logo=node.js&logoColor=white">
+  <img alt="Self-hosted" src="https://img.shields.io/badge/hosting-self--hosted-243247">
+  <img alt="Accepted files" src="https://img.shields.io/badge/files-PDF%20%7C%20JPG%20%7C%20PNG%20%7C%20WEBP-377A78">
+</p>
+
+## From phone to printer
+
+<p align="center">
+  <strong>① Scan</strong> &nbsp;→&nbsp; <strong>② Upload</strong> &nbsp;→&nbsp; <strong>③ Track</strong> &nbsp;→&nbsp; <strong>④ Print</strong>
+</p>
+
+| 📱 Customer | 🖥️ Shop owner |
+|:--|:--|
+| Scan the counter QR code and upload a PDF or image | Review incoming jobs in the admin queue |
+| Choose copies, color, paper size, and page range | Approve jobs or let the queue print automatically |
+| Follow job progress from a private status link | Set prices, select a printer, and reprint when needed |
+
+**Built for a real counter workflow:** clear job status, per-file options, price estimates, printer selection, and temporary file cleanup.
+
+> **Private project:** this repository is not an open-source distribution. See the repository owner for access and usage terms.
 
 ## Requirements
 

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="520" viewBox="0 0 1280 520" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#102A43"/>
+      <stop offset="1" stop-color="#1F4960"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFC857"/>
+      <stop offset="1" stop-color="#F28C45"/>
+    </linearGradient>
+    <filter id="shadow" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB" filterUnits="objectBoundingBox">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#061827" flood-opacity=".22"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="520" rx="30" fill="url(#bg)"/>
+  <circle cx="1200" cy="45" r="220" fill="#2C6476" opacity=".28"/>
+  <circle cx="660" cy="520" r="280" fill="#2C6476" opacity=".16"/>
+  <path d="M0 420C210 350 310 486 508 420s339-138 527-54 171 82 245 51v103H0V420Z" fill="#0B2032" opacity=".3"/>
+  <text x="72" y="82" fill="#FFD77A" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="3">A SMARTER PRINT COUNTER</text>
+  <text x="72" y="153" fill="white" font-family="Segoe UI,Arial,sans-serif" font-size="56" font-weight="750">Scan. Send. Print.</text>
+  <text x="75" y="198" fill="#D5E5EC" font-family="Segoe UI,Arial,sans-serif" font-size="21">A smooth, self-hosted print flow for your local shop.</text>
+  <g filter="url(#shadow)">
+    <rect x="77" y="245" width="350" height="172" rx="19" fill="#F8FAFC"/>
+    <circle cx="112" cy="282" r="16" fill="#E9F4F3"/>
+    <path d="M105 282h14m-7-7v14" stroke="#297C78" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="141" y="289" fill="#17324A" font-family="Segoe UI,Arial,sans-serif" font-size="18" font-weight="700">New print order</text>
+    <rect x="103" y="312" width="297" height="49" rx="9" fill="white" stroke="#D7E0E7" stroke-width="2"/>
+    <path d="M239 327v16m-7-7 7 7 7-7" stroke="#4F7184" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="251" y="342" fill="#6B7F8D" font-family="Segoe UI,Arial,sans-serif" font-size="14">Choose files from phone</text>
+    <rect x="103" y="375" width="128" height="25" rx="12.5" fill="#E5F2EF"/>
+    <circle cx="118" cy="387.5" r="4" fill="#278474"/>
+    <text x="130" y="392" fill="#24675F" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="600">Private status link</text>
+  </g>
+  <path d="M454 328h77m-13-13 13 13-13 13" stroke="#FFD77A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g filter="url(#shadow)">
+    <rect x="564" y="232" width="409" height="192" rx="18" fill="#F8FAFC"/>
+    <rect x="564" y="232" width="409" height="47" rx="18" fill="#E9EFF4"/>
+    <path d="M564 261v18h409v-18" fill="#E9EFF4"/>
+    <circle cx="591" cy="255" r="5" fill="#F28C45"/>
+    <circle cx="608" cy="255" r="5" fill="#E4B94E"/>
+    <circle cx="625" cy="255" r="5" fill="#54A68E"/>
+    <text x="588" y="315" fill="#17324A" font-family="Segoe UI,Arial,sans-serif" font-size="17" font-weight="700">Print queue</text>
+    <text x="588" y="340" fill="#718391" font-family="Segoe UI,Arial,sans-serif" font-size="12">TODAY · 3 ORDERS</text>
+    <rect x="588" y="356" width="361" height="48" rx="10" fill="white" stroke="#DCE5EA"/>
+    <rect x="603" y="367" width="27" height="27" rx="6" fill="#FFF1DD"/>
+    <path d="M611 373h11v14h-11zM614 370h5v3h-5z" stroke="#D88435" stroke-width="1.5"/>
+    <text x="642" y="377" fill="#243B4D" font-family="Segoe UI,Arial,sans-serif" font-size="13" font-weight="700">menu-final.pdf</text>
+    <text x="642" y="393" fill="#788A96" font-family="Segoe UI,Arial,sans-serif" font-size="11">2 copies · Color · A4</text>
+    <rect x="861" y="368" width="75" height="25" rx="12.5" fill="#E5F2EF"/>
+    <circle cx="875" cy="380.5" r="3.5" fill="#278474"/>
+    <text x="884" y="385" fill="#24675F" font-family="Segoe UI,Arial,sans-serif" font-size="10" font-weight="700">QUEUED</text>
+  </g>
+  <path d="M1000 328h55m-13-13 13 13-13 13" stroke="#FFD77A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g filter="url(#shadow)">
+    <rect x="1080" y="274" width="150" height="126" rx="16" fill="#F8FAFC"/>
+    <path d="M1112 318h87v46h-87z" fill="#DCE7ED" stroke="#567487" stroke-width="3"/>
+    <path d="M1122 318v-23h67v23m-67 46v19h67v-19" stroke="#567487" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M1137 341h37m-37 9h28m-28 9h33" stroke="#6E8998" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="1189" cy="329" r="4" fill="#48A78D"/>
+    <text x="1100" y="386" fill="#17324A" font-family="Segoe UI,Arial,sans-serif" font-size="12" font-weight="700">READY TO PRINT</text>
+  </g>
+  <rect x="1080" y="124" width="104" height="104" rx="13" fill="white" opacity=".97"/>
+  <g fill="#17324A">
+    <path d="M1093 137h29v29h-29zm7 7v15h15v-15zM1142 137h29v29h-29zm7 7v15h15v-15zM1093 185h29v29h-29zm7 7v15h15v-15z" fill-rule="evenodd"/>
+    <path d="M1129 137h8v8h-8zm0 16h8v8h-8zm8 8h8v8h-8zm-8 8h8v8h-8zm16 0h8v8h-8zm16 0h8v8h-8zm-32 16h8v8h-8zm16 0h8v8h-8zm16 8h8v8h-8zm-8 8h8v8h-8zm16 0h8v8h-8zm-24 8h8v8h-8z"/>
+  </g>
+  <rect x="1098" y="238" width="68" height="22" rx="11" fill="url(#accent)"/>
+  <text x="1111" y="253" fill="#3C2A1D" font-family="Segoe UI,Arial,sans-serif" font-size="10" font-weight="700">COUNTER QR</text>
+  <text x="76" y="478" fill="#B9CFD9" font-family="Segoe UI,Arial,sans-serif" font-size="14">Phone-friendly uploads  ·  Live job tracking  ·  Owner-controlled printing</text>
+</svg>
