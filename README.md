@@ -1,0 +1,78 @@
+# QR Print Station
+
+A self-hosted upload and print queue for a local print shop. Customers open the QR link on a phone, upload PDFs or images, choose print options, and follow job status. The owner manages the queue from `/admin`.
+
+## Requirements
+
+- Node.js 22 or newer and npm
+- A printer installed with its manufacturer driver and selected as the Windows default printer (or available through CUPS on Linux/macOS)
+- Windows 10/11, Linux, or macOS
+- Phones and the computer on the same trusted Wi-Fi/LAN, unless you configure a secure tunnel
+
+On Windows, install the printer driver and confirm that a normal document prints before setting this up. `pdf-to-printer` uses SumatraPDF for PDF printing. Linux/macOS require CUPS commands `lp`, `lpstat`, and a configured printer.
+
+## Install and configure
+
+1. Install Node.js LTS from [nodejs.org](https://nodejs.org/) if needed.
+2. Open PowerShell/Terminal in this project directory and run `npm install`.
+3. Copy `.env.example` to `.env`.
+4. Set a unique `ADMIN_PASSWORD` and a random `SESSION_SECRET` of at least 32 characters. For example, generate a session secret with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+5. Set `PUBLIC_URL` to your computer's LAN URL and port, for example `http://192.168.1.10:3000`. Leave it empty to use automatic local IPv4 detection. Restart the server after changing `.env`.
+6. Run `npm start`; open the printed URL on the computer. The QR PNG is saved at `data/customer-qr.png`, and the admin page has a download button.
+7. Sign in at `http://localhost:3000/admin`. Confirm the printer dropdown, prices and auto-print setting. Use **Print test page** before placing the QR code.
+
+## Find your PC's IP
+
+- **Windows:** run `ipconfig` and use the IPv4 address under the active Wi-Fi/Ethernet adapter.
+- **Linux:** run `hostname -I` or `ip addr`.
+- **macOS:** open System Settings → Network, select the connected network, and read its IP address.
+
+Use that address in `PUBLIC_URL`, keeping the port `3000` unless you changed `PORT`. The address can change when the router reconnects; reserve it in the router for a stable shop QR code.
+
+## Customer and owner flow
+
+- Customers visit `/`, select up to `MAX_FILES_PER_ORDER` files, set options per file, and submit. The server checks actual file signatures and PDF readability before queuing.
+- Each file gets its own job and status. Customers are redirected to a hard-to-guess `/status/<order-id>` page that refreshes every three seconds.
+- The admin dashboard can download an original, cancel a queued job, reprint a finished/failed/cancelled job, delete it, change prices/printer/auto-print, and send a test page.
+- Turn auto-print off to hold orders in the queue; use **Approve & print** for each job.
+- Prices are per selected page per copy. Images count as one page. Page ranges are validated against PDF page counts.
+- Completed, failed, and cancelled files are removed after `FILE_RETENTION_HOURS` (default 24). The database is stored at `data/station.sqlite`; logs are appended to `logs/app.log`.
+
+## Configuration
+
+See `.env.example`. Main settings include `PORT`, `PUBLIC_URL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `MAX_FILE_MB`, `MAX_FILES_PER_ORDER`, `FILE_RETENTION_HOURS`, `AUTO_PRINT`, `PRICE_BW`, `PRICE_COLOR`, `CURRENCY`, `SHOP_NAME`, and `DEFAULT_PRINTER`. Pricing, shop name, printer, and auto-print can also be changed in the admin page. `.env` values initialize database settings on first startup; the dashboard is the ongoing source for those settings.
+
+`DEFAULT_PRINTER` can be empty to use the system default. On Windows, choose an installed printer from the admin dropdown. On CUPS, printer names are listed from `lpstat -a`.
+
+## LAN and internet access
+
+Keep the service on a trusted local network whenever possible. Windows Firewall may ask to allow Node.js; allow it on **Private networks** only. If a phone cannot connect, confirm both devices use the same Wi-Fi (not guest Wi-Fi), check `PUBLIC_URL`, and allow inbound TCP port 3000 on the private network.
+
+For access beyond the shop, use a private authenticated tunnel such as Cloudflare Tunnel or ngrok, set `PUBLIC_URL` to its HTTPS address, keep a strong admin password, and do not expose the admin password in the QR code or customer page. Set `COOKIE_SECURE=true` when the public connection uses HTTPS and `TRUST_PROXY=true` only when the server is behind a trusted proxy. Router port forwarding directly to this service is not recommended.
+
+## Put the QR on the counter
+
+Print `data/customer-qr.png` at a readable size or open `/admin` and choose **Download QR PNG**. Scan it with a phone while connected to shop Wi-Fi and complete a test upload before displaying it to customers. The QR contains the `PUBLIC_URL` customer address.
+
+## Troubleshooting
+
+- **Printer not found:** install/repair the OS printer driver. Windows printer enumeration comes from `pdf-to-printer`; CUPS printers must appear in `lpstat -a`. Restart the app and refresh the printer list.
+- **Windows Firewall blocks port 3000:** permit Node.js or TCP 3000 for Private networks. Do not open the port on Public networks.
+- **Phone cannot connect:** verify same LAN, no guest-network/client isolation, correct PC IP and port, and that the server startup message says it is listening. Test `http://PC-IP:3000/health` from the phone browser.
+- **Duplex does not work:** duplex support depends on the printer driver and installed device. Confirm duplex printing in the OS first; select a duplex-capable printer and test with the admin test page. Some drivers ignore duplex options.
+- **Print job fails:** inspect `logs/app.log`, confirm the default/selected printer works outside the app, and verify the source PDF opens normally. Failed jobs retry twice before remaining failed.
+- **Admin sign-in fails:** confirm `.env` values and restart after edits. Admin password is compared exactly as typed.
+- **Images look rotated/cropped:** image orientation is corrected from EXIF and the image is scaled to fit within page margins; print scaling still depends on the printer driver.
+
+## Quick test checklist
+
+1. Start the server and open the QR/customer page on a phone.
+2. Upload a small PDF and confirm the customer status page reports queued, printing, then done.
+3. Upload a JPG or PNG and check that it prints as a fitted PDF page.
+4. Sign in at `/admin`, confirm the job appears, download the original, and reprint a completed job.
+5. Turn auto-print off, submit another file, and use **Approve & print**.
+6. Cancel a queued job and delete a test job; confirm its original is removed.
+
+## Operational notes
+
+Uploads are accepted only as PDF/JPEG/PNG/WEBP according to detected magic bytes. The service has request throttling, upload limits, Helmet headers, UUID file paths, session cookies, and server-side validation. Run with a unique password and secret. Use a trusted local network, or expose it safely using a tunnel with the admin password set. Only connect to a printer you control; the queue sends submitted content directly to it.
