@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+  <title>Set up QR Print Station</title>
+  <link rel="icon" href="../public/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="setup.css">
+  <script src="setup.js" defer></script>
+</head>
+<body>
+  <main class="setup-shell">
+    <header class="brand"><img src="../public/favicon.svg" alt=""><div><span>QR PRINT STATION</span><h1>Set up your shop</h1></div></header>
+    <p class="intro">This Windows app runs the print service and opens your admin dashboard. Customers continue to upload and track jobs in a web browser.</p>
+    <form id="setup-form" novalidate>
+      <label>Shop name<input name="shopName" maxlength="100" required value="My Print Shop"></label>
+      <label><span data-password-caption>Admin password</span><input name="adminPassword" id="admin-password" type="password" minlength="12" autocomplete="new-password" required placeholder="At least 12 characters"><small>Choose a unique password. It is stored using Windows secure storage.</small></label>
+      <div class="inline-fields">
+        <label>Local port<input name="port" type="number" min="1024" max="65535" value="3000" required></label>
+        <label>Customer web address<input name="publicUrl" type="url" placeholder="Auto-detect local address"><small>Enter the shop LAN URL or your HTTPS tunnel URL.</small></label>
+      </div>
+      <label class="check"><input name="launchAtLogin" type="checkbox"><span><strong>Launch when I sign in to Windows</strong><small>Keep the print server available after restarting this PC. Closing the window hides the app in the notification area.</small></span></label>
+      <p id="setup-error" role="alert"></p>
+      <button id="save" type="submit">Start Print Station <span>→</span></button>
+    </form>
+    <footer>Customer files and the print queue stay on this computer. Use a trusted network and keep your admin password private.</footer>
+  </main>
+</body>
+</html>

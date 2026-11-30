@@ -66,6 +66,33 @@ SQLite data, uploads, and logs live in named Docker volumes and persist across c
 
 For HTTPS behind ngrok or another trusted proxy, set `PUBLIC_URL` to the HTTPS URL and set `COOKIE_SECURE=true` and `TRUST_PROXY=true` in `.env`. Keep the admin password strong before exposing the app outside your LAN.
 
+## Windows desktop app (release v1)
+
+The Windows owner app is an Electron desktop shell around the existing local server. Customers still use the web upload and status pages; the desktop window opens the admin dashboard. The first-run setup asks for the shop name, admin password, local port, customer URL, and whether to launch at Windows sign-in. Secrets are encrypted with Windows secure storage, and the database, uploads, QR image, and logs live under the current Windows user's application-data folder.
+
+Developer setup:
+
+1. Run `npm install`.
+2. Run `npm run desktop:rebuild` to rebuild native dependencies for Electron.
+3. Run `npm run desktop:dev` to open the desktop setup and dashboard.
+4. Run `npm run desktop:dist` on Windows to create the NSIS installer in `release/`.
+
+`desktop:dist` rebuilds native modules for Electron. To return to the command-line Node server afterward, run `npm rebuild better-sqlite3` under your installed Node version.
+
+The app stays in the Windows notification area when its window is closed. Use its tray menu to reopen the admin dashboard, open the customer page, change setup settings, toggle launch at sign-in, or quit the local print server. Keep the app running for customers to reach the web service. The public URL must point to this computer and configured port; an ngrok URL also requires the separate ngrok agent to be running.
+
+## Production readiness before a public v1 release
+
+- **Reliable public address:** choose LAN-only access or a stable HTTPS tunnel/domain. Add tunnel start/stop and connection health to the desktop app, or run a managed reverse proxy. Test what happens after sleep, reboot, and internet interruption.
+- **Windows installer trust:** sign the installer and executable with a code-signing certificate. Without signing, Windows SmartScreen may show an unrecognized-app warning. Publish checksums and a clear update/rollback process.
+- **Data protection:** add a one-click backup/restore flow for the SQLite database and active uploads. Test restore on another PC, document retention, and decide how long completed/cancelled job metadata should be kept.
+- **Printer reliability:** test supported printer models, driver capability reporting, paper trays, duplex, color, queue failures, and repeated jobs. Make uncertain capability results visible and require a physical test print before opening the shop.
+- **Security and privacy:** use a strong unique admin password, keep dependencies patched, rate-limit and monitor public uploads, define an upload privacy/retention notice, and avoid exposing `/admin` beyond the intended owner. Keep the host OS and firewall updated.
+- **Updates and recovery:** implement signed auto-updates or a documented installer upgrade path, preserve user data across upgrades, show server/tunnel/print status, and write actionable diagnostics without recording document contents or credentials.
+- **Release validation:** install on a clean Windows 10/11 machine without Node.js, complete first-run setup, upload from a separate phone, print real PDF and image samples, verify startup-after-login, reboot recovery, uninstall/reinstall data retention, and verify the release tag and installer checksum.
+
+The current desktop installer is an unsigned first cut and does not install or manage ngrok automatically. Treat those as release blockers before advertising it as a production service to the public.
+
 ## Find your PC's IP
 
 - **Windows:** run `ipconfig` and use the IPv4 address under the active Wi-Fi/Ethernet adapter.

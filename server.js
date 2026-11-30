@@ -16,9 +16,13 @@ const { ensureDir, publicConfig } = require('./src/utils/common');
 const { getPrinterCapabilities } = require('./src/printer');
 
 const ROOT = __dirname;
-for (const dir of ['uploads', 'logs', 'data']) ensureDir(path.join(ROOT, dir));
-const logger = createLogger(path.join(ROOT, 'logs', 'app.log'));
-const db = initDb(path.join(ROOT, 'data', 'station.sqlite'));
+const DATA_DIR = process.env.QRPS_DATA_DIR || ROOT;
+const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
+const LOGS_DIR = path.join(DATA_DIR, 'logs');
+const DATABASE_DIR = path.join(DATA_DIR, 'data');
+for (const dir of [UPLOADS_DIR, LOGS_DIR, DATABASE_DIR]) ensureDir(dir);
+const logger = createLogger(path.join(LOGS_DIR, 'app.log'));
+const db = initDb(path.join(DATABASE_DIR, 'station.sqlite'));
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const sessionSecret = process.env.SESSION_SECRET || '';
@@ -27,9 +31,12 @@ const maxMb = Math.max(1, Number(process.env.MAX_FILE_MB || 20));
 const maxFiles = Math.min(10, Math.max(1, Number(process.env.MAX_FILES_PER_ORDER || 10)));
 
 if (sessionSecret.length < 32 || adminPassword === 'change-me' || adminPassword === 'change-this-password' || !adminPassword) {
-  logger.error('Set ADMIN_PASSWORD and a SESSION_SECRET of at least 32 characters in .env before starting.');
-  console.error('Configuration error: set a unique ADMIN_PASSWORD and SESSION_SECRET (32+ characters) in .env.');
-  process.exit(1);
+  const error = new Error('Set a unique ADMIN_PASSWORD and SESSION_SECRET (32+ characters) before starting.');
+  logger.error(error.message);
+  console.error(`Configuration error: ${error.message}`);
+  db.close();
+  if (require.main === module) process.exit(1);
+  throw error;
 }
 
 app.disable('x-powered-by');
@@ -38,10 +45,10 @@ const securePublicUrl = String(process.env.PUBLIC_URL || '').toLowerCase().start
 app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], scriptSrc: ["'self'"], imgSrc: ["'self'", 'data:'], connectSrc: ["'self'"], upgradeInsecureRequests: securePublicUrl ? [] : null } } }));
 app.use(express.urlencoded({ extended: false, limit: '32kb' }));
 app.use(express.json({ limit: '32kb' }));
-app.use(session({ name: 'qrps.sid', secret: sessionSecret, resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: 'strict', secure: process.env.COOKIE_SECURE === 'true', maxAge: 8 * 60 * 60 * 1000 } }));
-const queue = createQueue({ db, logger, uploadsDir: path.join(ROOT, 'uploads') });
-app.use(createUploadRouter({ db, logger, queue, uploadsDir: path.join(ROOT, 'uploads'), maxMb, maxFiles }));
-app.use('/admin', createAdminRouter({ db, logger, queue, uploadsDir: path.join(ROOT, 'uploads'), logger, publicUrl: () => getPublicUrl(port), app, root: ROOT }));
+app.use(session({ name: 'qrps.sid', secret: sessionSecret, resave: false, saveUninitialized: false, cookie: { httpOnly: true, sameSite: 'strict', secure: process.env.COOKIE_SECURE === 'true' ? 'auto' : false, maxAge: 8 * 60 * 60 * 1000 } }));
+const queue = createQueue({ db, logger, uploadsDir: UPLOADS_DIR });
+app.use(createUploadRouter({ db, logger, queue, uploadsDir: UPLOADS_DIR, maxMb, maxFiles }));
+app.use('/admin', createAdminRouter({ db, logger, queue, uploadsDir: UPLOADS_DIR, logger, publicUrl: () => getPublicUrl(port), app, root: ROOT }));
 app.use(express.static(path.join(ROOT, 'public'), { index: 'index.html', maxAge: '1h', setHeaders(res, filePath) { if (path.extname(filePath) === '.html') res.setHeader('Cache-Control', 'no-store'); } }));
 
 app.get('/api/config', (req, res) => res.json(publicConfig(db)));
@@ -74,9 +81,9 @@ function getPublicUrl(p) {
 const server = app.listen(port, '0.0.0.0', async () => {
   const url = getPublicUrl(port);
   try {
-    await QRCode.toFile(path.join(ROOT, 'data', 'customer-qr.png'), url, { width: 800, margin: 2 });
+    await QRCode.toFile(path.join(DATABASE_DIR, 'customer-qr.png'), url, { width: 800, margin: 2 });
     logger.info(`Server started at ${url}`);
-    console.log(`QR Print Station ready: ${url}\nQR image: ${path.join(ROOT, 'data', 'customer-qr.png')}`);
+    console.log(`QR Print Station ready: ${url}\nQR image: ${path.join(DATABASE_DIR, 'customer-qr.png')}`);
   } catch (e) { logger.error(`QR initialization failed: ${e.stack || e}`); }
   queue.start();
 });
@@ -86,13 +93,21 @@ const cleanup = () => {
   try {
     const cutoff = Date.now() - retentionMs;
     const rows = db.prepare("SELECT id, stored_name, status FROM jobs WHERE created_at < ? AND status != 'printing'").all(new Date(cutoff).toISOString());
-    const remove = db.transaction(items => { for (const item of items) { try { fs.unlinkSync(path.join(ROOT, 'uploads', item.stored_name)); } catch (e) { if (e.code !== 'ENOENT') throw e; } if (item.status === 'queued') db.prepare("UPDATE jobs SET status='failed', error='Upload expired before printing.', updated_at=? WHERE id=?").run(new Date().toISOString(), item.id); else db.prepare('DELETE FROM jobs WHERE id=?').run(item.id); } });
+    const remove = db.transaction(items => { for (const item of items) { try { fs.unlinkSync(path.join(UPLOADS_DIR, item.stored_name)); } catch (e) { if (e.code !== 'ENOENT') throw e; } if (item.status === 'queued') db.prepare("UPDATE jobs SET status='failed', error='Upload expired before printing.', updated_at=? WHERE id=?").run(new Date().toISOString(), item.id); else db.prepare('DELETE FROM jobs WHERE id=?').run(item.id); } });
     remove(rows);
     db.prepare("DELETE FROM orders WHERE NOT EXISTS (SELECT 1 FROM jobs WHERE jobs.order_id=orders.id)").run();
   } catch (e) { logger.error(`Retention cleanup failed: ${e.stack || e}`); }
 };
-setInterval(cleanup, 60 * 60 * 1000).unref();
-process.on('uncaughtException', e => { logger.error(`Uncaught exception; shutting down: ${e.stack || e}`); shutdown(); });
-process.on('unhandledRejection', e => { logger.error(`Unhandled rejection; shutting down: ${e && e.stack || e}`); shutdown(); });
-function shutdown() { logger.info('Server shutting down'); server.close(() => { db.close(); process.exit(0); }); setTimeout(() => process.exit(1), 10000).unref(); }
-process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
+const cleanupTimer = setInterval(cleanup, 60 * 60 * 1000).unref();
+function closeServer() {
+  clearInterval(cleanupTimer);
+  logger.info('Server shutting down');
+  return new Promise(resolve => server.close(() => { db.close(); resolve(); }));
+}
+if (require.main === module) {
+  process.on('uncaughtException', e => { logger.error(`Uncaught exception; shutting down: ${e.stack || e}`); closeServer().finally(() => process.exit(1)); });
+  process.on('unhandledRejection', e => { logger.error(`Unhandled rejection; shutting down: ${e && e.stack || e}`); closeServer().finally(() => process.exit(1)); });
+  process.on('SIGINT', () => closeServer().finally(() => process.exit(0)));
+  process.on('SIGTERM', () => closeServer().finally(() => process.exit(0)));
+}
+module.exports = { app, server, db, logger, closeServer };

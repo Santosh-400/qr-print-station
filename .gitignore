@@ -6,3 +6,5 @@ logs/*
 !logs/.gitkeep
 data/*
 !data/.gitkeep
+release/
+dist/

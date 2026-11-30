@@ -3,14 +3,65 @@
   "version": "1.0.0",
   "private": true,
   "description": "Self-hosted QR upload and print queue for a local print shop",
-  "main": "server.js",
-  "scripts": { "start": "node server.js", "dev": "nodemon server.js" },
-  "engines": { "node": ">=22" },
-  "dependencies": {
-    "better-sqlite3": "^13.2.0", "dotenv": "^16.4.7", "express": "^4.21.2",
-    "express-rate-limit": "^7.5.0", "express-session": "^1.18.1",
-    "helmet": "^8.0.0", "multer": "^2.0.2", "pdf-lib": "^1.17.1",
-    "pdf-to-printer": "^5.6.0", "qrcode": "^1.5.4", "sharp": "^0.35.6", "uuid": "^11.0.5"
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "desktop:dev": "electron .",
+    "desktop:rebuild": "electron-builder install-app-deps",
+    "desktop:dist": "electron-builder --win nsis"
   },
-  "devDependencies": { "nodemon": "^3.1.9" }
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "multer": "^2.0.2",
+    "pdf-lib": "^1.17.1",
+    "pdf-to-printer": "^5.6.0",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.6",
+    "uuid": "^11.0.5"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "nodemon": "^3.1.9"
+  },
+  "build": {
+    "appId": "com.qrprintstation.desktop",
+    "productName": "QR Print Station",
+    "asar": true,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "server.js",
+      "src/**/*",
+      "public/**/*",
+      "package.json",
+      "build/icon.ico"
+    ],
+    "npmRebuild": true,
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false
+    }
+  }
 }
