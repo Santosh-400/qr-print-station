@@ -1,0 +1,32 @@
+services:
+  print-station:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qr-print-station
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      PORT: "3000"
+      # Set PUBLIC_URL in .env to the LAN or tunnel URL customers should scan.
+      # CUPS_SERVER can point the container at a reachable CUPS server.
+      CUPS_SERVER: ${CUPS_SERVER:-host.docker.internal:631}
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - station-data:/app/data
+      - station-uploads:/app/uploads
+      - station-logs:/app/logs
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  station-data:
+  station-uploads:
+  station-logs:

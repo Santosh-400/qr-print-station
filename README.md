@@ -50,6 +50,22 @@ On Windows, install the printer driver and confirm that a normal document prints
 6. Run `npm start`; open the printed URL on the computer. The QR PNG is saved at `data/customer-qr.png`, and the admin page has a download button.
 7. Sign in at `http://localhost:3000/admin`. Confirm the printer dropdown, prices and auto-print setting. Use **Print test page** before placing the QR code.
 
+## Run with Docker
+
+Docker Compose is included for development and deployments on a Docker host.
+
+1. Install Docker Desktop (Windows/macOS) or Docker Engine with the Compose plugin (Linux).
+2. Copy `.env.example` to `.env` (`Copy-Item .env.example .env` in PowerShell, or `copy .env.example .env` in Command Prompt).
+3. Set a unique `ADMIN_PASSWORD` and a random `SESSION_SECRET` of at least 32 characters in `.env`. Set `PUBLIC_URL` to the address customers will use, such as `http://192.168.1.10:3000`.
+4. Build and start the app with `docker compose up --build -d`.
+5. Open `http://localhost:3000/admin`. View startup output with `docker compose logs -f print-station`; stop the container with `docker compose down`.
+
+SQLite data, uploads, and logs live in named Docker volumes and persist across container rebuilds. The container exposes port `3000`; configure the host firewall and tunnel separately. Do not put `.env` in the image or commit it.
+
+**Printer connection:** this Linux container uses CUPS. It cannot directly use a Windows printer driver installed on the Docker host. Point `CUPS_SERVER` in `.env` to a reachable CUPS server (`host.docker.internal:631` is the Compose default), configure that CUPS server to accept connections from the Docker host, and set `DEFAULT_PRINTER` to a CUPS queue name. On Windows with a local USB/printer driver and no CUPS server, run the app directly with `npm start` to print through the Windows driver.
+
+For HTTPS behind ngrok or another trusted proxy, set `PUBLIC_URL` to the HTTPS URL and set `COOKIE_SECURE=true` and `TRUST_PROXY=true` in `.env`. Keep the admin password strong before exposing the app outside your LAN.
+
 ## Find your PC's IP
 
 - **Windows:** run `ipconfig` and use the IPv4 address under the active Wi-Fi/Ethernet adapter.
